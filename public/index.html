@@ -1,1 +1,277 @@
 
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ROYAL MONKEY 🍌</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #101318;
+      color: #e9edf2;
+      font-family: Tahoma, Arial, sans-serif;
+    }
+    header {
+      padding: 25px;
+      text-align: center;
+      background: #191f28;
+      border-bottom: 2px solid #e6b83f;
+    }
+    header h1 { color: #f5c84c; margin: 0; }
+    header p { color: #aab3c0; }
+    main {
+      max-width: 1050px;
+      margin: 25px auto;
+      padding: 15px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit,minmax(270px,1fr));
+      gap: 18px;
+    }
+    .card {
+      background: #1b222d;
+      border: 1px solid #343e4c;
+      border-radius: 12px;
+      padding: 20px;
+    }
+    h2 { color: #f5c84c; font-size: 19px; }
+    .price { font-size: 32px; color: #75e0a0; }
+    button {
+      background: #e6b83f;
+      border: 0;
+      padding: 11px 20px;
+      border-radius: 7px;
+      cursor: pointer;
+      font-weight: bold;
+      margin: 5px;
+    }
+    button:hover { background: #ffda70; }
+    input {
+      padding: 11px;
+      width: 100%;
+      border-radius: 7px;
+      border: 1px solid #596575;
+      background: #101720;
+      color: white;
+      margin: 8px 0;
+    }
+    #news, #chat {
+      line-height: 2;
+      color: #cbd3dd;
+    }
+    .news-item {
+      border-bottom: 1px solid #394352;
+      padding: 10px 0;
+    }
+    a { color: #f5c84c; }
+    footer {
+      text-align: center;
+      color: #8994a3;
+      padding: 25px;
+    }
+    .notice { color: #f3c65a; font-size: 12px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🐵 ROYAL MONKEY 🍌</h1>
+  <p>THE BANANA EXCHANGE</p>
+  <span class="notice">DEMO PLATFORM — NO REAL MONEY</span>
+</header>
+
+<main>
+  <section class="card">
+    <h2>🍌 Banana Market</h2>
+    <p>Demo Banana Price</p>
+    <div class="price" id="price">100 RMC</div>
+    <p id="change">Market is running</p>
+    <p class="notice">قیمت‌ها کاملاً آزمایشی هستند.</p>
+  </section>
+
+  <section class="card">
+    <h2>💼 Demo Wallet</h2>
+    <p>موجودی آزمایشی:</p>
+    <div class="price" id="balance">1000</div>
+    <p>RMC</p>
+    <p>تعداد موز: <b id="bananas">0</b></p>
+  </section>
+
+  <section class="card">
+    <h2>📈 Banana Trading</h2>
+    <label>تعداد موز:</label>
+    <input id="amount" type="number" min="1" value="1">
+    <button onclick="trade('buy')">خرید آزمایشی</button>
+    <button onclick="trade('sell')">فروش آزمایشی</button>
+    <p id="tradeMessage">برای شروع یک گزینه را انتخاب کن.</p>
+  </section>
+
+  <section class="card">
+    <h2>📊 Market Chart</h2>
+    <canvas id="chart" width="450" height="180"
+      style="width:100%;background:#101720;border-radius:8px"></canvas>
+    <p class="notice">نمودار نمایشی و غیرواقعی است.</p>
+  </section>
+
+  <section class="card">
+    <h2>🐵 Monkey Tutor</h2>
+    <p>مربی میمون آماده آموزش مفاهیم بازار است!</p>
+    <div id="chat">🐵 سلام! درباره بازار، عرضه و تقاضا یا مدیریت ریسک بپرس.</div>
+    <input id="question" placeholder="سؤالت را بنویس...">
+    <button onclick="askTutor()">ارسال</button>
+  </section>
+
+  <section class="card">
+    <h2>📰 World News</h2>
+    <p class="notice">خبرهای واقعی از منابع خبری مستقل</p>
+    <div id="news">در حال دریافت اخبار...</div>
+  </section>
+</main>
+
+<footer>
+  ROYAL MONKEY © 2026
+  <p>این سایت فقط برای آموزش و سرگرمی است.</p>
+</footer>
+
+<script>
+  let balance = 1000;
+  let bananas = 0;
+  let price = 100;
+  let history = [100, 102, 98, 105, 103, 108];
+
+  function updateWallet() {
+    document.getElementById("balance").textContent =
+      balance.toFixed(2);
+    document.getElementById("bananas").textContent = bananas;
+  }
+
+  function trade(type) {
+    const amount = Math.floor(
+      Number(document.getElementById("amount").value)
+    );
+    const message = document.getElementById("tradeMessage");
+
+    if (!Number.isFinite(amount) || amount < 1) {
+      message.textContent = "تعداد معتبر وارد کن.";
+      return;
+    }
+
+    if (type === "buy") {
+      const cost = amount * price;
+      if (cost > balance) {
+        message.textContent = "موجودی آزمایشی کافی نیست.";
+        return;
+      }
+      balance -= cost;
+      bananas += amount;
+      message.textContent = "خرید آزمایشی انجام شد!";
+    } else {
+      if (amount > bananas) {
+        message.textContent = "موز کافی در کیف پول نداری.";
+        return;
+      }
+      balance += amount * price;
+      bananas -= amount;
+      message.textContent = "فروش آزمایشی انجام شد!";
+    }
+    updateWallet();
+  }
+
+  function drawChart() {
+    const canvas = document.getElementById("chart");
+    const ctx = canvas.getContext("2d");
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    const min = Math.min(...history) - 5;
+    const max = Math.max(...history) + 5;
+
+    ctx.strokeStyle = "#75e0a0";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+
+    history.forEach((value, i) => {
+      const x = 10 + i * (430 / (history.length - 1));
+      const y = 160 - ((value - min) / (max - min)) * 140;
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    });
+
+    ctx.stroke();
+  }
+
+  setInterval(() => {
+    price = Math.max(10, price + (Math.random() - 0.5) * 4);
+    document.getElementById("price").textContent =
+      price.toFixed(2) + " RMC";
+    document.getElementById("change").textContent =
+      "Demo market update";
+    history.push(price);
+    if (history.length > 12) history.shift();
+    drawChart();
+  }, 3000);
+
+  const answers = [
+    ["عرض و تقاضا", "عرض یعنی مقدار کالایی که موجود است؛ تقاضا یعنی مقدار کالایی که خریداران می‌خواهند."],
+    ["ریسک", "ریسک یعنی احتمال نتیجه نامطلوب. در هر تصمیم اقتصادی باید عدم قطعیت را در نظر گرفت."],
+    ["بازار", "بازار جایی است که خریداران و فروشندگان برای مبادله کالا یا خدمات ارتباط برقرار می‌کنند."],
+    ["قیمت", "قیمت می‌تواند تحت تأثیر عرضه، تقاضا، هزینه تولید و عوامل دیگر تغییر کند."]
+  ];
+
+  function askTutor() {
+    const input = document.getElementById("question");
+    const q = input.value.trim().toLowerCase();
+    if (!q) return;
+
+    let answer = "برای یادگیری بهتر، درباره عرضه، تقاضا، قیمت یا ریسک سؤال کن.";
+    for (const [key, value] of answers) {
+      if (q.includes(key)) {
+        answer = value;
+        break;
+      }
+    }
+
+    document.getElementById("chat").innerHTML =
+      "🧑‍🎓 " + escapeHTML(input.value) +
+      "<br>🐵 " + answer;
+    input.value = "";
+  }
+
+  function escapeHTML(value) {
+    return value.replace(/[&<>"']/g, c => ({
+      "&":"&amp;", "<":"&lt;", ">":"&gt;",
+      '"':"&quot;", "'":"&#39;"
+    }[c]));
+  }
+
+  async function loadNews() {
+    const container = document.getElementById("news");
+    try {
+      const response = await fetch("/api/news");
+      if (!response.ok) throw new Error("News unavailable");
+      const data = await response.json();
+
+      if (!data.length) throw new Error("No news");
+
+      container.innerHTML = data.map(item => `
+        <div class="news-item">
+          <a href="${escapeHTML(item.link)}" target="_blank"
+             rel="noopener noreferrer">
+            ${escapeHTML(item.title)}
+          </a>
+          <div class="notice">${escapeHTML(item.category || "")}</div>
+        </div>
+      `).join("");
+    } catch (error) {
+      container.textContent =
+        "فعلاً خبری دریافت نشد. بعداً دوباره امتحان کن.";
+    }
+  }
+
+  updateWallet();
+  drawChart();
+  loadNews();
+</script>
+</body>
+</html>
+
